@@ -20,12 +20,12 @@ Other:
 ## What changed
 
 **Rendering / caching**
-- `/`, `/blog`, `/about`, `/post/[id]` are Server Components with ISR (`revalidate = 300`); `generateStaticParams` pre-builds all posts, new posts render on first request (`dynamicParams`).
-- Data is read on the server via the Firestore REST API (`lib/firestore.js`) with `fetch` cache + tags (`posts`, `post-<id>`, `comments`). No Firebase SDK on the server or in public pages.
+- `/`, `/blog`, `/about`, `/post/[id]` are Server Components with ISR (`revalidate = 86400`, one day; was 300); `generateStaticParams` pre-builds all posts, new posts render on first request (`dynamicParams`).
+- Data is read on the server via the Firestore REST API (`lib/firestore.js`) with `fetch` cache + tags (`posts`, `post-<id>`, `comments-latest`, `comments-<postId>`). No Firebase SDK on the server or in public pages.
 - Home/blog receive only `{id, title, date, image, excerpt}` (excerpt computed server-side). Comments slider gets the latest 5 comments (`limit 5` query) with titles resolved from the already-fetched post list.
 - Post comments are server-rendered, then refreshed on mount with a tiny REST query (no SDK). The Firestore SDK is only downloaded when someone posts a comment.
 - Auth: `AuthProvider` (hooks/useUser.js) loads `firebase/auth` lazily. Anonymous visitors with no saved session never download it; returning signed-in users (detected via the Firebase IndexedDB) and `/signin`, `/create`, `/edit` do. Client islands: Navigation, OwnerLink (Create/Edit links, allowed-emails list now in `lib/site.js`), ShareButton, Comments, CommentsSlider.
-- On-demand revalidation: `app/actions.js` `revalidateSite(id)` (tags + `revalidatePath` for `/`, `/blog`, `/post/<id>`, `/sitemap.xml`) is called after create, edit and delete.
+- On-demand revalidation: `app/actions.js` `revalidateSite(id)` (tags + `revalidatePath` for `/`, `/blog`, `/post/<id>`, `/sitemap.xml`) is called after create, edit and delete. `revalidateComments(postId)` is called after a comment is saved and refreshes only that post; the "Readers write" strip on `/` catches up with the daily refresh. A change made directly in the Firebase console shows within a day.
 - `cleanMsoContent` moved to `lib/content.js` (shared), plus DOM-free `htmlToText`.
 
 **Images**: Cloudinary URLs get `f_auto,q_auto,w_N` (srcset 480/800/1200 for cards, 640/1000/1600 for post hero, `c_fill,g_auto,w_1200,h_630` for OG); Unsplash gets `auto=format&q=70&w=`. Plain `<img>` with width/height, first card `fetchpriority=high`, cards 4+ `loading=lazy`, `decoding=async`. `images.unoptimized` kept. `/about` portrait resized (500 kB PNG -> 100 kB `amrita.jpg`). Static images get immutable cache headers. Post hero is 16:9 on mobile (was natural ratio) to prevent layout shift; desktop unchanged (h-96).

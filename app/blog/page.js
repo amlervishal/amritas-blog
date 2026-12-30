@@ -2,7 +2,7 @@ import PageShell from '../../components/PageShell'
 import Posts from '../../components/Posts'
 import { getPostSummaries } from '../../lib/firestore'
 
-export const revalidate = 300 // seconds (must be a literal)
+export const revalidate = 86400 // one day, as REVALIDATE_SECONDS in lib/site.js (must be a literal)
 
 export const metadata = {
   title: 'All Posts',

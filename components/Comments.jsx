@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react';
 import { useUser } from '../hooks/useUser';
+import { revalidateComments } from '../app/actions';
 
 const PROJECT = 'pindropsilence-26bda';
 const RUN_QUERY = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`;
@@ -78,6 +79,7 @@ const Comments = ({ postId, initialComments = [] }) => {
         ...comments,
       ]);
       setNewComment('');
+      await revalidateComments(postId).catch(() => {}); // the comment is saved: a failed refresh must not look like a failed comment
     } catch (error) {
       // console.error('Error adding comment:', error);
     } finally {

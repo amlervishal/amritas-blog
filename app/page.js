@@ -10,7 +10,7 @@ import JsonLd from '../components/JsonLd'
 import { getPostSummaries, getLatestComments } from '../lib/firestore'
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, AUTHOR_NAME } from '../lib/site'
 
-export const revalidate = 300 // seconds (must be a literal)
+export const revalidate = 86400 // one day, as REVALIDATE_SECONDS in lib/site.js (must be a literal)
 
 export const metadata = {
   title: { absolute: `${SITE_NAME} | Blogs by ${AUTHOR_NAME}` },
