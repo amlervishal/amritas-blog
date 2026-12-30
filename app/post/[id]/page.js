@@ -10,7 +10,7 @@ import { sanitizePostHtml } from '../../../lib/sanitize'
 import { optimizeImage, imageSrcSet, ogImage } from '../../../lib/images'
 import { SITE_URL, SITE_NAME, AUTHOR_NAME, DEFAULT_OG_IMAGE } from '../../../lib/site'
 
-export const revalidate = 300 // seconds (must be a literal)
+export const revalidate = 86400 // one day, as REVALIDATE_SECONDS in lib/site.js (must be a literal)
 export const dynamicParams = true
 
 export async function generateStaticParams() {

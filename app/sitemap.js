@@ -1,7 +1,7 @@
 import { getPostSummaries } from '../lib/firestore'
 import { SITE_URL } from '../lib/site'
 
-export const revalidate = 300 // seconds (must be a literal)
+export const revalidate = 86400 // one day, as REVALIDATE_SECONDS in lib/site.js (must be a literal)
 
 export default async function sitemap() {
   const posts = await getPostSummaries().catch(() => [])
